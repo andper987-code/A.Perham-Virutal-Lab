@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Rock Cycle Interactive Lab</title>
+
+<style>
+body {
+    font-family: Arial;
+    background:#1e1e1e;
+    color:white;
+    padding:20px;
+}
+
+h1 { text-align:center; }
+
+.grid {
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:15px;
+}
+
+.module {
+    background:#2c2c2c;
+    padding:15px;
+    border-radius:10px;
+}
+
+button {
+    margin-top:8px;
+    padding:6px 10px;
+    border:none;
+    border-radius:5px;
+    background:#4CAF50;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover { opacity:0.85; }
+
+.reset {
+    background:#cc4444;
+}
+
+.output {
+    margin-top:10px;
+    padding:8px;
+    background:#111;
+    border-radius:5px;
+    min-height:40px;
+}
+
+#tracker {
+    margin:20px 0;
+    padding:10px;
+    background:#111;
+    text-align:center;
+    border-radius:8px;
+}
+.highlight { color:#00ffcc; font-weight:bold; }
+</style>
+</head>
+
+<body>
+
+<h1>🔬 Rock Cycle Interactive Lab</h1>
+
+<div id="tracker">
+Current Rock Type:
+<span id="rockType" class="highlight">None</span>
+</div>
+
+<button class="reset" onclick="resetAll()">Reset Entire Lab</button>
+
+<br><br>
+
+<div class="grid">
+
+<!-- MELTING -->
+<div class="module">
+<h2>🔥 Melting</h2>
+<label>Temperature (°C)</label>
+<input type="range" id="temp" min="500" max="1600" value="800">
+<button onclick="meltRock()">Start Melting</button>
+<div class="output" id="meltingOutput"></div>
+</div>
+
+<!-- CRYSTALLIZATION -->
+<div class="module">
+<h2>❄️ Crystallization</h2>
+<label>Cooling Rate</label>
+<input type="range" id="cooling" min="1" max="10" value="5">
+<button onclick="crystallizeRock()">Cool Magma</button>
+<div class="output" id="crystalOutput"></div>
+</div>
+
+<!-- WEATHERING -->
+<div class="module">
+<h2>🌬️ Weathering</h2>
+<label>Wind Intensity</label>
+<input type="range" id="wind" min="1" max="10" value="3">
+<label>Acid Level</label>
+<input type="range" id="acid" min="1" max="10" value="2">
+<button onclick="weatherRock()">Weather Rock</button>
+<div class="output" id="weatherOutput"></div>
+</div>
+
+<!-- DEFORMATION -->
+<div class="module">
+<h2>🧱 Deformation</h2>
+<label>Compression Force</label>
+<input type="range" id="compression" min="1" max="10" value="3">
+<label>Heat Level</label>
+<input type="range" id="heat" min="1" max="10" value="3">
+<button onclick="deformRock()">Apply Stress</button>
+<div class="output" id="deformOutput"></div>
+</div>
+
+<!-- SEDIMENTATION -->
+<div class="module">
+<h2>🌊 Sedimentation</h2>
+<label>Water Speed</label>
+<input type="range" id="water" min="1" max="10" value="3">
+<label>Time (Millions of Years)</label>
+<input type="range" id="time" min="1" max="10" value="3">
+<button onclick="sedimentRock()">Deposit Sediment</button>
+<div class="output" id="sedimentOutput"></div>
+</div>
+
+</div>
+
+<script>
+let currentRock = "None";
+
+function updateTracker(type) {
+    currentRock = type;
+    document.getElementById("rockType").textContent = type;
+}
+
+function meltRock() {
+    let temp = document.getElementById("temp").value;
+    if (temp > 1200) {
+        document.getElementById("meltingOutput").innerHTML =
+        "Rock has melted into MAGMA!";
+        updateTracker("Magma");
+    } else {
+        document.getElementById("meltingOutput").innerHTML =
+        "Temperature too low to melt rock.";
+    }
+}
+
+function crystallizeRock() {
+    let cooling = document.getElementById("cooling").value;
+
+    if (currentRock !== "Magma") {
+        document.getElementById("crystalOutput").innerHTML =
+        "You need magma first!";
+        return;
+    }
+
+    if (cooling < 5) {
+        document.getElementById("crystalOutput").innerHTML =
+        "Slow cooling → Large crystals → Granite formed!";
+    } else {
+        document.getElementById("crystalOutput").innerHTML =
+        "Fast cooling → Small crystals → Basalt formed!";
+    }
+
+    updateTracker("Igneous Rock");
+}
+
+function weatherRock() {
+    if (currentRock === "None" || currentRock === "Magma") {
+        document.getElementById("weatherOutput").innerHTML =
+        "You need solid rock first!";
+        return;
+    }
+
+    document.getElementById("weatherOutput").innerHTML =
+    "Rock broken into sediments!";
+    updateTracker("Sediments");
+}
+
+function deformRock() {
+    let compression = document.getElementById("compression").value;
+    let heat = document.getElementById("heat").value;
+
+    if (compression > 7 && heat > 7) {
+        document.getElementById("deformOutput").innerHTML =
+        "High heat & pressure → Metamorphic Rock formed!";
+        updateTracker("Metamorphic Rock");
+    } else {
+        document.getElementById("deformOutput").innerHTML =
+        "Not enough stress to significantly deform.";
+    }
+}
+
+function sedimentRock() {
+    if (currentRock !== "Sediments") {
+        document.getElementById("sedimentOutput").innerHTML =
+        "You need sediments first!";
+        return;
+    }
+
+    document.getElementById("sedimentOutput").innerHTML =
+    "Sediments compacted → Sedimentary Rock formed!";
+    updateTracker("Sedimentary Rock");
+}
+
+function resetAll() {
+    currentRock = "None";
+    document.getElementById("rockType").textContent = "None";
+
+    document.getElementById("meltingOutput").innerHTML = "";
+    document.getElementById("crystalOutput").innerHTML = "";
+    document.getElementById("weatherOutput").innerHTML = "";
+    document.getElementById("deformOutput").innerHTML = "";
+    document.getElementById("sedimentOutput").innerHTML = "";
+}
+</script>
+
+</body>
+</html>
